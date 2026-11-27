@@ -136,8 +136,17 @@ public class FeatureRestrictionServiceImpl extends AbstractLifecycleBean impleme
 		return authorityService.getContainedAuthorities(AuthorityType.USER, groupName, false);
 	}
 
+	private String resolveUserName(String userName) {
+		String canonical = personService.getUserIdentifier(userName);
+		if (canonical == null) {
+			throw new WebScriptException(Status.STATUS_BAD_REQUEST, "Unknown user '" + userName + "'");
+		}
+		return canonical;
+	}
+
 	@Override
-	public void grantLicense(String userName) {
+	public void grantLicense(String requestedUserName) {
+		String userName = resolveUserName(requestedUserName);
 		int max = maxLicenses.get();
 		if (max != -1 && getLicenseCount() >= max) {
 			throw new WebScriptException(Status.STATUS_CONFLICT, "Cannot grant license: maximum licenses reached (" + max
@@ -155,7 +164,8 @@ public class FeatureRestrictionServiceImpl extends AbstractLifecycleBean impleme
 	}
 
 	@Override
-	public void revokeLicense(String userName) {
+	public void revokeLicense(String requestedUserName) {
+		String userName = resolveUserName(requestedUserName);
 		Set<String> current = getLicensedUsers();
 		if (!current.contains(userName)) {
 			throw new WebScriptException(Status.STATUS_NOT_FOUND, "User '" + userName + "' does not have a license");
