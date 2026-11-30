@@ -29,10 +29,19 @@ export function isLockedAgainstWrites(node: { properties?: any }): boolean {
 }
 
 /**
- * Collabora Online locks the document while it is open, and the lock can
- * outlive the session for a while. A lock held by the current user must not
- * hide the edit action, otherwise the user cannot reopen a document they have
- * just edited. Without a known owner any lock blocks.
+ * The repository module locks the document with an ephemeral write lock while
+ * it is open in Collabora Online. Such a lock is not a reason to hide the edit
+ * action: the owner must be able to reopen the document, and other users join
+ * the same editing session. Other ephemeral write locks cannot be told apart
+ * from it here; for those the repository still refuses the save.
+ */
+export function isEditingSessionLock(node: { properties?: any }): boolean {
+  return node.properties?.['cm:lockLifetime'] === 'EPHEMERAL' && node.properties?.['cm:lockType'] === 'WRITE_LOCK';
+}
+
+/**
+ * A lock held by the current user must not hide the edit action. Without a
+ * known owner any lock blocks.
  */
 export function isLockedByAnotherUser(node: { isLocked?: boolean; properties?: any }, userId: string | undefined): boolean {
   const properties = node.properties ?? {};
@@ -73,7 +82,11 @@ export function canEditWithCollaboraOnline(context: AcaRuleContext): boolean {
       return false;
     }
 
-    if (isLockedAgainstWrites(file.entry) || isLockedByAnotherUser(file.entry, context.profile?.id)) {
+    if (isLockedAgainstWrites(file.entry)) {
+      return false;
+    }
+
+    if (!isEditingSessionLock(file.entry) && isLockedByAnotherUser(file.entry, context.profile?.id)) {
       return false;
     }
 
