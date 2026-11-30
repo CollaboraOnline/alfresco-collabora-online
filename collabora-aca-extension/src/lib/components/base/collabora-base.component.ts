@@ -69,6 +69,9 @@ export class CollaboraBaseComponent implements OnInit {
       this.iFrameUrl += '&permission=readonly';
     }
 
+    // The editor needs the clipboard and fullscreen inside the iframe
+    this.loleafletFrame.nativeElement.setAttribute('allow', iframeAllow(wopiSrcUrl));
+
     // Fill dynamic form
     this.postForm.nativeElement.action = this.iFrameUrl;
     this.inputToken.nativeElement.value = this.accessToken;
@@ -77,4 +80,18 @@ export class CollaboraBaseComponent implements OnInit {
     // Submit the form
     this.postForm.nativeElement.submit();
   }
+}
+
+/**
+ * Permissions policy for the editor iframe: clipboard access, and fullscreen
+ * for the Collabora Online origin. Same value as the Share extension uses.
+ */
+export function iframeAllow(wopiSrcUrl: string | undefined): string {
+  let origins = "'self'";
+  try {
+    origins += ' ' + new URL(wopiSrcUrl ?? '').origin;
+  } catch {
+    // Relative or missing URL: only the embedding page gets fullscreen
+  }
+  return `clipboard-read *; clipboard-write *; fullscreen ${origins};`;
 }
