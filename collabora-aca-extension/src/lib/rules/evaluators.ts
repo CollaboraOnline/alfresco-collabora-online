@@ -18,6 +18,32 @@ export function getExtension(filename: string): string {
   return position >= 0 ? filename.substring(position + 1).toLowerCase() : '';
 }
 
+/**
+ * The repository refuses every write on a document with a read-only lock (a
+ * checked-out document, for example) or a node lock, also from the user who
+ * holds it, so the edit action is hidden whoever the owner is.
+ */
+export function isLockedAgainstWrites(node: { properties?: any }): boolean {
+  const lockType = node.properties?.['cm:lockType'];
+  return lockType === 'READ_ONLY_LOCK' || lockType === 'NODE_LOCK';
+}
+
+/**
+ * Collabora Online locks the document while it is open, and the lock can
+ * outlive the session for a while. A lock held by the current user must not
+ * hide the edit action, otherwise the user cannot reopen a document they have
+ * just edited. Without a known owner any lock blocks.
+ */
+export function isLockedByAnotherUser(node: { isLocked?: boolean; properties?: any }, userId: string | undefined): boolean {
+  const properties = node.properties ?? {};
+  const lockOwner = properties['cm:lockOwner'];
+  if (lockOwner) {
+    return lockOwner.id !== userId;
+  }
+  const lockType = properties['cm:lockType'];
+  return !!node.isLocked || lockType === 'WRITE_LOCK' || lockType === 'READ_ONLY_LOCK';
+}
+
 export function canViewWithCollaboraOnline(context: AcaRuleContext): boolean {
   if (canUseCollaboraExtension(context)) {
     const file = context.selection?.file || context.selection?.first;
@@ -43,17 +69,11 @@ export function canEditWithCollaboraOnline(context: AcaRuleContext): boolean {
     if (!file?.entry) {
       return false;
     }
-    if (file.entry.isLocked) {
-      return false;
-    }
     if (!file.entry.properties) {
       return false;
     }
-    if (file.entry.properties['cm:lockType'] === 'WRITE_LOCK' || file.entry.properties['cm:lockType'] === 'READ_ONLY_LOCK') {
-      return false;
-    }
-    const lockOwner = file.entry.properties['cm:lockOwner'];
-    if (lockOwner && lockOwner.id !== context.profile.id) {
+
+    if (isLockedAgainstWrites(file.entry) || isLockedByAnotherUser(file.entry, context.profile?.id)) {
       return false;
     }
 
