@@ -3,3 +3,4 @@
 /coverage
 /out-tsc
 npm-debug.log*
+/.angular
