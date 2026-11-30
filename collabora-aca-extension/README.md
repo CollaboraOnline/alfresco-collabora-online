@@ -24,9 +24,9 @@ to life on a modern ACA stack — thank you!
 
 ## Requirements
 
-- Angular 19.2+
-- ADF 8.x (`@alfresco/adf-core`, `@alfresco/adf-extensions`, `@alfresco/adf-content-services`)
-- `@alfresco/aca-shared` 7.3+
+- Angular 20.3+
+- ADF 9.x (`@alfresco/adf-core`, `@alfresco/adf-extensions`, `@alfresco/adf-content-services`)
+- `@alfresco/aca-shared` 8.0+ (Alfresco Content App 8)
 - A running Collabora Online server
 - Alfresco Content Services with the companion [`collabora-platform-extension`](../collabora-platform-extension) AMP installed (it exposes the WOPI endpoints this library calls)
 
@@ -49,6 +49,15 @@ bootstrapApplication(AppComponent, {
     provideCollaboraExtension()
   ]
 });
+```
+
+The application also has to copy the extension's assets. In ACA that is the
+`assets` list of the `build` target in `app/project.json`:
+
+```json
+{ "glob": "collabora-extension.json", "input": "node_modules/@pristy/aca-collabora-extension/assets", "output": "./assets/plugins" },
+{ "glob": "**/*", "input": "node_modules/@pristy/aca-collabora-extension/assets/i18n", "output": "./assets/collabora-extension/i18n" },
+{ "glob": "**/*", "input": "node_modules/@pristy/aca-collabora-extension/assets/images", "output": "./assets/images" }
 ```
 
 `provideCollaboraExtension()` registers:
@@ -97,6 +106,11 @@ The build artifact is published from `./dist/`.
 
 ## Changelog
 
+- Unreleased:
+  - target Alfresco Content App 8: Angular 20, ADF 9, `@alfresco/aca-shared` 8
+  - the unit tests run through the Angular CLI (`npm test`)
+  - keep the edit action for a document locked by the current user
+  - allow the clipboard and fullscreen in the editor iframe
 - v0.1.0:
   - standalone build (flatten from `projects/collabora-extension/` to the module root, drop Nx `project.json`)
   - Angular 19 peer/dev dependencies pinned via npm `overrides`
