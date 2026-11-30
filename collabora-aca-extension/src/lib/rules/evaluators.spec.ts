@@ -4,7 +4,7 @@
  */
 
 import { AcaRuleContext } from '@alfresco/aca-shared/rules';
-import { canEditWithCollaboraOnline, isLockedAgainstWrites, isLockedByAnotherUser } from './evaluators';
+import { canEditWithCollaboraOnline, isEditingSessionLock, isLockedAgainstWrites, isLockedByAnotherUser } from './evaluators';
 
 describe('Collabora rule evaluators', () => {
   const me = 'jdoe';
@@ -54,6 +54,23 @@ describe('Collabora rule evaluators', () => {
     });
   });
 
+  describe('isEditingSessionLock', () => {
+    it('is true for an ephemeral write lock', () => {
+      expect(isEditingSessionLock({ properties: { 'cm:lockType': 'WRITE_LOCK', 'cm:lockLifetime': 'EPHEMERAL' } })).toBeTrue();
+    });
+
+    it('is false for an ephemeral lock of another type', () => {
+      expect(isEditingSessionLock({ properties: { 'cm:lockType': 'NODE_LOCK', 'cm:lockLifetime': 'EPHEMERAL' } })).toBeFalse();
+      expect(isEditingSessionLock({ properties: { 'cm:lockType': 'READ_ONLY_LOCK', 'cm:lockLifetime': 'EPHEMERAL' } })).toBeFalse();
+    });
+
+    it('is false for a persistent lock and for no lock', () => {
+      expect(isEditingSessionLock({ properties: { 'cm:lockType': 'WRITE_LOCK', 'cm:lockLifetime': 'PERSISTENT' } })).toBeFalse();
+      expect(isEditingSessionLock({ properties: {} })).toBeFalse();
+      expect(isEditingSessionLock({})).toBeFalse();
+    });
+  });
+
   describe('canEditWithCollaboraOnline', () => {
     it('offers the action for an unlocked document', () => {
       expect(canEditWithCollaboraOnline(context({}))).toBeTrue();
@@ -74,9 +91,20 @@ describe('Collabora rule evaluators', () => {
       expect(canEditWithCollaboraOnline(context(entry))).toBeFalse();
     });
 
-    it('hides the action when someone else holds the lock', () => {
-      const entry = { isLocked: true, properties: { 'cm:lockType': 'WRITE_LOCK', 'cm:lockOwner': { id: 'other' } } };
+    it('hides the action when someone else holds a persistent lock', () => {
+      const entry = {
+        isLocked: true,
+        properties: { 'cm:lockType': 'WRITE_LOCK', 'cm:lockLifetime': 'PERSISTENT', 'cm:lockOwner': { id: 'other' } }
+      };
       expect(canEditWithCollaboraOnline(context(entry))).toBeFalse();
+    });
+
+    it('offers the action while someone else is editing the document', () => {
+      const entry = {
+        isLocked: true,
+        properties: { 'cm:lockType': 'WRITE_LOCK', 'cm:lockLifetime': 'EPHEMERAL', 'cm:lockOwner': { id: 'other' } }
+      };
+      expect(canEditWithCollaboraOnline(context(entry))).toBeTrue();
     });
 
     it('hides the action for a file type that is not configured', () => {
