@@ -63,12 +63,12 @@ export class CollaboraOnlineService extends BaseCollaboraService {
   }
 
   async getLoolUrl(): Promise<string> {
-    const loolHostUrl: { lool_host_url: string } = await firstValueFrom(this.get('alfresco/s/lool/host/url'));
+    const loolHostUrl: { lool_host_url: string } = await firstValueFrom(this.get(`${this.repositoryUrl}/s/lool/host/url`));
     return loolHostUrl.lool_host_url;
   }
 
   async getAccessToken(nodeId: string, action: string): Promise<any> {
-    return firstValueFrom(this.get(`/alfresco/s/lool/token?nodeRef=workspace://SpacesStore/${nodeId}&action=${action}`));
+    return firstValueFrom(this.get(`${this.repositoryUrl}/s/lool/token?nodeRef=workspace://SpacesStore/${nodeId}&action=${action}`));
   }
 
   getPreviousUrl(): string {

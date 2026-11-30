@@ -76,6 +76,18 @@ export class BaseCollaboraService {
     return this.adfHttpClient.request(url, params);
   }
 
+  /**
+   * Base URL of the repository, from the application's `ecmHost` and
+   * `contextRootEcm` settings. The web scripts must be called with a full
+   * URL: a relative one is resolved against the application's base href and
+   * misses the repository unless the application is served from the root.
+   */
+  protected get repositoryUrl(): string {
+    const host = (this.appConfigService.get<string>('ecmHost', '') ?? '').replace(/\/+$/, '');
+    const context = this.appConfigService.get<string>('contextRootEcm') || 'alfresco';
+    return `${host}/${context}`;
+  }
+
   protected get contextRoot() {
     return this.appConfigService.get('ecmHost', '');
   }
