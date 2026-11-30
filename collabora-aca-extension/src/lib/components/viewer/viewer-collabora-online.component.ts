@@ -23,7 +23,7 @@ export class ViewerCollaboraOnlineComponent extends CollaboraBaseComponent imple
     super(route, collaboraOnlineService, userPreferencesService);
   }
 
-  async ngOnInit(): Promise<void> {
+  override async ngOnInit(): Promise<void> {
     return super.ngOnInit();
   }
 }

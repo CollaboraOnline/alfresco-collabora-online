@@ -10,6 +10,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { UserPreferencesService } from '@alfresco/adf-core';
 import { of } from 'rxjs';
 import { CollaboraOnlineService } from '../../services/collabora-online.service';
+import { ActivatedRoute } from '@angular/router';
 
 describe('CollaboraComponent', () => {
   let component: ViewerCollaboraOnlineComponent;
@@ -22,6 +23,10 @@ describe('CollaboraComponent', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { params: { nodeId: 'test-node-id', action: 'view' } } }
+        },
+        {
           provide: UserPreferencesService,
           useValue: { select: jasmine.createSpy('select').and.returnValue(of('en')) }
         },
@@ -31,7 +36,8 @@ describe('CollaboraComponent', () => {
             getLoolUrl: jasmine.createSpy('getLoolUrl').and.returnValue(Promise.resolve('http://localhost:9980/')),
             getAccessToken: jasmine
               .createSpy('getAccessToken')
-              .and.returnValue(Promise.resolve({ access_token: 'token', access_token_ttl: '3600', wopi_src_url: 'http://localhost:9980/' }))
+              .and.returnValue(Promise.resolve({ access_token: 'token', access_token_ttl: '3600', wopi_src_url: 'http://localhost:9980/' })),
+            getPreviousUrl: jasmine.createSpy('getPreviousUrl').and.returnValue('/')
           }
         }
       ]
