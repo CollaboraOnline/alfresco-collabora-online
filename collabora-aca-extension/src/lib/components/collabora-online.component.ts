@@ -110,7 +110,9 @@ export class CollaboraOnlineComponent extends CollaboraBaseComponent implements 
           break;
         case 'App_LoadingStatus':
           if (values?.Status === 'Frame_Ready') {
-            // Add readonly
+            // The editor waits for this before it accepts messages from the
+            // host, and reports the integration as not ready without it
+            this.sendToEditor('Host_PostmessageReady');
           }
           break;
         case 'View_Added':

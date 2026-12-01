@@ -87,4 +87,34 @@ describe('CollaboraOnlineComponent', () => {
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
+
+  describe('when the editor reports that its frame is ready', () => {
+    const frameReady = new MessageEvent('message', {
+      data: JSON.stringify({ MessageId: 'App_LoadingStatus', Values: { Status: 'Frame_Ready' } })
+    });
+
+    it('should tell the editor that the host is ready for messages', () => {
+      const component = TestBed.createComponent(CollaboraOnlineComponent).componentInstance as any;
+      const postMessage = jasmine.createSpy('postMessage');
+      component.loleafletFrame = { nativeElement: { contentWindow: { postMessage } } };
+      component.collaboraOrigin = 'http://localhost:9980';
+
+      component.handlePostMessage(frameReady);
+
+      expect(postMessage).toHaveBeenCalledTimes(1);
+      const [data, origin] = postMessage.calls.mostRecent().args;
+      expect(JSON.parse(data).MessageId).toBe('Host_PostmessageReady');
+      expect(origin).toBe('http://localhost:9980');
+    });
+
+    it('should send nothing while the origin of the editor is unknown', () => {
+      const component = TestBed.createComponent(CollaboraOnlineComponent).componentInstance as any;
+      const postMessage = jasmine.createSpy('postMessage');
+      component.loleafletFrame = { nativeElement: { contentWindow: { postMessage } } };
+
+      component.handlePostMessage(frameReady);
+
+      expect(postMessage).not.toHaveBeenCalled();
+    });
+  });
 });

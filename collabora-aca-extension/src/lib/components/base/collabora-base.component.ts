@@ -28,6 +28,8 @@ export class CollaboraBaseComponent implements OnInit {
   protected iFrameUrl!: string;
   protected locale!: string;
   protected previousUrl!: string;
+  /** Origin of the Collabora Online server, the target of messages to the editor */
+  protected collaboraOrigin = '';
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -69,6 +71,8 @@ export class CollaboraBaseComponent implements OnInit {
       this.iFrameUrl += '&permission=readonly';
     }
 
+    this.collaboraOrigin = originOf(wopiSrcUrl);
+
     // The editor needs the clipboard and fullscreen inside the iframe
     this.loleafletFrame.nativeElement.setAttribute('allow', iframeAllow(wopiSrcUrl));
 
@@ -80,6 +84,27 @@ export class CollaboraBaseComponent implements OnInit {
     // Submit the form
     this.postForm.nativeElement.submit();
   }
+
+  /**
+   * Send a message to the editor in the iframe.
+   * @see https://sdk.collaboraonline.com/docs/postmessage_api.html
+   */
+  protected sendToEditor(messageId: string, values: Record<string, unknown> = {}): void {
+    const editor = this.loleafletFrame?.nativeElement?.contentWindow;
+    if (!editor || !this.collaboraOrigin) {
+      return;
+    }
+    editor.postMessage(JSON.stringify({ MessageId: messageId, SendTime: Date.now(), Values: values }), this.collaboraOrigin);
+  }
+}
+
+/** Origin of a URL, or an empty string when it has none (relative or missing). */
+export function originOf(url: string | undefined): string {
+  try {
+    return new URL(url ?? '').origin;
+  } catch {
+    return '';
+  }
 }
 
 /**
@@ -87,11 +112,7 @@ export class CollaboraBaseComponent implements OnInit {
  * for the Collabora Online origin. Same value as the Share extension uses.
  */
 export function iframeAllow(wopiSrcUrl: string | undefined): string {
-  let origins = "'self'";
-  try {
-    origins += ' ' + new URL(wopiSrcUrl ?? '').origin;
-  } catch {
-    // Relative or missing URL: only the embedding page gets fullscreen
-  }
+  // With a relative or missing URL only the embedding page gets fullscreen
+  const origins = ["'self'", originOf(wopiSrcUrl)].filter(Boolean).join(' ');
   return `clipboard-read *; clipboard-write *; fullscreen ${origins};`;
 }
