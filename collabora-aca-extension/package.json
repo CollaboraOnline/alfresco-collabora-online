@@ -2,7 +2,7 @@
   "name": "@pristy/aca-collabora-extension",
   "version": "0.1.0",
   "description": "Collabora Online extension for Alfresco Content App",
-  "license": "Apache-2.0",
+  "license": "MPL-2.0",
   "scripts": {
     "build": "ng-packagr -p ng-package.json -c tsconfig.lib.prod.json",
     "test": "karma start karma.conf.js --single-run",

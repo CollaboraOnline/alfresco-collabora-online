@@ -2,7 +2,7 @@
 
 // SPDX-FileCopyrightText: 2025 Jeci SARL - https://jeci.fr
 //
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 
 var ASPECT_COLLABORA = "collabora:collaboraOnline";
 

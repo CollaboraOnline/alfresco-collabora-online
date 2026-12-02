@@ -67,12 +67,12 @@ Formatting is automatically checked during Maven's `verify` phase.
 
 #### License Headers
 
-**All Java files must start with the Apache 2.0 license header**:
+**All Java files must start with the MPL 2.0 license header**:
 
 ```java
 // SPDX-FileCopyrightText: 2025 Jeci SARL - https://jeci.fr
 //
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 
 package fr.jeci.collabora.alfresco;
 ```

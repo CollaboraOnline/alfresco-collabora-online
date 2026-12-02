@@ -4,7 +4,7 @@
   "$vendor": "Facundo Velazco",
   "$name": "collabora-extension",
   "$description": "Collabora Online plugin",
-  "$license": "Apache-2.0",
+  "$license": "MPL-2.0",
 
   "routes": [
     {

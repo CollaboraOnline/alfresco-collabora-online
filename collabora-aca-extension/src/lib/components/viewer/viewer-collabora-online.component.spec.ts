@@ -1,7 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2025 Jeci SARL - https://jeci.fr
  * SPDX-FileCopyrightText: 2026 Facundo Velazco - https://github.com/FacundoVelazco13
- * SPDX-License-Identifier: Apache-2.0
+ * SPDX-License-Identifier: MPL-2.0
  */
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
