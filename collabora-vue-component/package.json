@@ -3,7 +3,7 @@
   "description": "Collabora Online in Vue",
   "version": "0.5.2",
   "author": "JECI SARL",
-  "license": "AGPL-3.0",
+  "license": "MPL-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/CollaboraOnline/alfresco-collabora-online.git"

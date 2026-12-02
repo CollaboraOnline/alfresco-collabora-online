@@ -1,7 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2025 Jeci SARL - https://jeci.fr
  * SPDX-FileCopyrightText: 2026 Facundo Velazco - https://github.com/FacundoVelazco13
- * SPDX-License-Identifier: Apache-2.0
+ * SPDX-License-Identifier: MPL-2.0
  */
 import { Component, OnInit, OnDestroy, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';

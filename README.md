@@ -679,6 +679,11 @@ This project is maintained by [Jeci](https://jeci.fr) a french company that spec
 
 For any question or professional services, please send us an email info@jeci.fr
 
+## License
+
+This project is licensed under the [Mozilla Public License 2.0](LICENSE). Some file headers of earlier releases
+wrongly stated Apache-2.0, see [issue 17](https://github.com/CollaboraOnline/alfresco-collabora-online/issues/17).
+
 ## Trademark
 
 "Pristy" is a registered trademark of Jeci SARL (INPI FR 4801689). This license grants no right to use it.
