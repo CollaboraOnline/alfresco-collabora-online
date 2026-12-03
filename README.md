@@ -506,6 +506,21 @@ Without the header fallback, those round-trip uploads are rejected (HTTP 401) an
 |----------|--------|-------------|
 | `/collabora/settings-config?type={user\|admin}` | GET | User authentication. Returns `access_token`, `access_token_ttl`, `settings_url` (discovery iframe urlsrc), `wopi_setting_base_url` and `iframe_type` to launch the settings management iframe. `type=admin` requires administrator rights; returns `501` when the Collabora server does not advertise the settings iframe. |
 
+### Document Locks
+
+While a document is open in Collabora Online, the repository holds an ephemeral `WRITE_LOCK` on it, refreshed by
+Collabora and released when the session ends. Its additional info starts with `CollaboraOnline:`, which tells it
+apart from the locks of other clients.
+
+`GET /lool/token?action=edit` answers `409 Conflict` when the document carries a lock that is not a Collabora session:
+
+- a `READ_ONLY_LOCK` (checked-out document) or a `NODE_LOCK`, whoever holds it;
+- a persistent `WRITE_LOCK` of another user;
+- an ephemeral `WRITE_LOCK` set by another client, such as WebDAV.
+
+A Collabora session lock never blocks: other users join the same editing session. `action=view` is never refused.
+Share shows a message instead of the editor; a front calling this endpoint must handle the `409` itself.
+
 ### Lock Cleanup Job (Deprecated)
 
 The lock cleanup job is **deprecated** since version 1.0.0. Alfresco's native lock management is now used instead.
@@ -572,6 +587,13 @@ job.fr.jeci.collabora.cleanLock.cronstartdelay=240000
 For detailed release history and changelog, see [CHANGELOG.md](CHANGELOG.md).
 
 ## Migration Guide
+
+### Migrating to version 2.2
+
+- `GET /lool/token?action=edit` answers `409` on a document locked by another user or client, see
+  [Document Locks](#document-locks). A front calling it must show a message for that status.
+- The ACA extension (`@pristy/aca-collabora-extension` 0.2.0) targets Alfresco Content App 8: Angular 20, ADF 9,
+  `@alfresco/aca-shared` 8. Stay on 0.1.0 with Alfresco Content App 7.
 
 ### Migrating to version 2.0
 
