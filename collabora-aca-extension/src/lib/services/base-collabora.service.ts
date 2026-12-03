@@ -14,6 +14,7 @@ import { RequestOptions } from '@alfresco/js-api';
 export class BaseCollaboraService {
   protected apiService = inject(AlfrescoApiService);
   protected appConfigService = inject(AppConfigService);
+  protected adfHttpClient = inject(AdfHttpClient);
 
   protected defaultParams: RequestOptions = {
     path: '',
@@ -22,13 +23,11 @@ export class BaseCollaboraService {
     accepts: ['application/json']
   };
 
-  constructor(protected adfHttpClient: AdfHttpClient) {}
-
   getBasePath(appName: string): string {
     return appName ? `${this.contextRoot}/${appName}` : this.contextRoot;
   }
 
-  protected post<T, R>(url: string, data?: T, queryParams?: any): Observable<R> {
+  protected post<T, R>(url: string, data?: T, queryParams?: RequestOptions['queryParams']): Observable<R> {
     return from(
       this.callApi<R>(url, {
         ...this.defaultParams,
@@ -61,7 +60,7 @@ export class BaseCollaboraService {
     );
   }
 
-  protected get<T>(url: string, queryParams?: any): Observable<T> {
+  protected get<T>(url: string, queryParams?: RequestOptions['queryParams']): Observable<T> {
     return from(
       this.callApi<T>(url, {
         ...this.defaultParams,

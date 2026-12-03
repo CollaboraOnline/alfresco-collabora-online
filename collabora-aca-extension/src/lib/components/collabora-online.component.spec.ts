@@ -14,6 +14,12 @@ import { of } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
 import { TranslateService, TranslateStore } from '@ngx-translate/core';
 
+interface EditorHost {
+  loleafletFrame: { nativeElement: { contentWindow: { postMessage: jasmine.Spy } } };
+  collaboraOrigin: string;
+  handlePostMessage(event: MessageEvent): void;
+}
+
 describe('CollaboraOnlineComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -94,7 +100,7 @@ describe('CollaboraOnlineComponent', () => {
     });
 
     it('should tell the editor that the host is ready for messages', () => {
-      const component = TestBed.createComponent(CollaboraOnlineComponent).componentInstance as any;
+      const component = TestBed.createComponent(CollaboraOnlineComponent).componentInstance as unknown as EditorHost;
       const postMessage = jasmine.createSpy('postMessage');
       component.loleafletFrame = { nativeElement: { contentWindow: { postMessage } } };
       component.collaboraOrigin = 'http://localhost:9980';
@@ -108,7 +114,7 @@ describe('CollaboraOnlineComponent', () => {
     });
 
     it('should send nothing while the origin of the editor is unknown', () => {
-      const component = TestBed.createComponent(CollaboraOnlineComponent).componentInstance as any;
+      const component = TestBed.createComponent(CollaboraOnlineComponent).componentInstance as unknown as EditorHost;
       const postMessage = jasmine.createSpy('postMessage');
       component.loleafletFrame = { nativeElement: { contentWindow: { postMessage } } };
 

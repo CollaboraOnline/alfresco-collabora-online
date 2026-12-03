@@ -3,23 +3,27 @@
  * SPDX-FileCopyrightText: 2026 Facundo Velazco - https://github.com/FacundoVelazco13
  * SPDX-License-Identifier: MPL-2.0
  */
-import { Component, OnInit, OnDestroy, ViewEncapsulation } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, OnInit, OnDestroy, ViewEncapsulation, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { ContentApiService, AppService } from '@alfresco/aca-shared';
 import { NodeEntry } from '@alfresco/js-api';
 import {
-  UserPreferencesService,
   ToolbarComponent,
   ToolbarTitleComponent,
   ToolbarDividerComponent,
   ViewerToolbarActionsComponent,
   ThumbnailService
 } from '@alfresco/adf-core';
-import { CollaboraOnlineService } from '../services/collabora-online.service';
 import { firstValueFrom } from 'rxjs';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CollaboraBaseComponent } from './base/collabora-base.component';
+
+type FullscreenElement = HTMLElement & {
+  webkitRequestFullscreen?: () => void;
+  mozRequestFullScreen?: () => void;
+  msRequestFullscreen?: () => void;
+};
 
 @Component({
   selector: 'collabora-online',
@@ -35,17 +39,10 @@ export class CollaboraOnlineComponent extends CollaboraBaseComponent implements 
   mimeTypeIcon!: string;
   listenerHandlePostMessage: ((event: MessageEvent) => void) | null = null;
 
-  constructor(
-    route: ActivatedRoute,
-    collaboraOnlineService: CollaboraOnlineService,
-    userPreferencesService: UserPreferencesService,
-    private contentApi: ContentApiService,
-    private router: Router,
-    private thumbnailService: ThumbnailService,
-    private appService: AppService
-  ) {
-    super(route, collaboraOnlineService, userPreferencesService);
-  }
+  private contentApi = inject(ContentApiService);
+  private router = inject(Router);
+  private thumbnailService = inject(ThumbnailService);
+  private appService = inject(AppService);
 
   override async ngOnInit(): Promise<void> {
     try {
@@ -132,7 +129,7 @@ export class CollaboraOnlineComponent extends CollaboraBaseComponent implements 
   }
 
   onFullscreenClick(): void {
-    const container = <any>document.documentElement.querySelector('.adf-viewer__fullscreen-container');
+    const container = document.documentElement.querySelector<FullscreenElement>('.adf-viewer__fullscreen-container');
     if (container) {
       if (container.requestFullscreen) {
         container.requestFullscreen();

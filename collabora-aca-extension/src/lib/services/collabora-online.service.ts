@@ -9,9 +9,8 @@ import { Node, NodeEntry } from '@alfresco/js-api';
 import { Router, NavigationEnd } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AppConfigService } from '@alfresco/adf-core';
-import { AlfrescoApiService } from '@alfresco/adf-content-services';
 import { BaseCollaboraService } from './base-collabora.service';
-import { AdfHttpClient } from '@alfresco/adf-core/api';
+import { CollaboraTokenResponse } from '../models/collabora.models';
 
 @Injectable({
   providedIn: 'root'
@@ -23,13 +22,11 @@ export class CollaboraOnlineService extends BaseCollaboraService {
   isLoading = false;
   displayNode: Node | null = null;
 
-  constructor(
-    private router: Router,
-    adfHttpClient: AdfHttpClient,
-    apiService: AlfrescoApiService,
-    protected appConfig: AppConfigService
-  ) {
-    super(adfHttpClient);
+  private router = inject(Router);
+  protected appConfig = inject(AppConfigService);
+
+  constructor() {
+    super();
     this.currentUrl = this.router.url;
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       if (event instanceof NavigationEnd) {
@@ -67,7 +64,7 @@ export class CollaboraOnlineService extends BaseCollaboraService {
     return loolHostUrl.lool_host_url;
   }
 
-  async getAccessToken(nodeId: string, action: string): Promise<any> {
+  async getAccessToken(nodeId: string, action: string): Promise<CollaboraTokenResponse> {
     return firstValueFrom(this.get(`${this.repositoryUrl}/s/lool/token?nodeRef=workspace://SpacesStore/${nodeId}&action=${action}`));
   }
 

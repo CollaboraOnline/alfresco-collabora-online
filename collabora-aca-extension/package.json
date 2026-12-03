@@ -1,6 +1,6 @@
 {
   "name": "@pristy/aca-collabora-extension",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Collabora Online extension for Alfresco Content App",
   "license": "MPL-2.0",
   "scripts": {
@@ -38,12 +38,14 @@
     "@angular/platform-browser": "^20.3.25",
     "@angular/platform-browser-dynamic": "^20.3.25",
     "@angular/router": "^20.3.25",
+    "@eslint/js": "^9.39.5",
     "@ngrx/effects": "~20.1.0",
     "@ngrx/router-store": "~20.1.0",
     "@ngrx/store": "~20.1.0",
     "@ngx-translate/core": "^17.0.0",
     "@types/jasmine": "^5.1.15",
     "@types/node": "^20.19.39",
+    "angular-eslint": "^20.7.0",
     "eslint": "^9.39.4",
     "jasmine-core": "^5.13.0",
     "karma": "^6.4.4",
@@ -55,6 +57,7 @@
     "rxjs": "~7.8.0",
     "tslib": "^2.6.0",
     "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0",
     "zone.js": "^0.15.1"
   },
   "sideEffects": false,
@@ -73,6 +76,13 @@
     "@angular/router": "$@angular/router",
     "rxjs": "$rxjs",
     "zone.js": "$zone.js",
-    "serialize-javascript": "^7.0.5"
+    "serialize-javascript": "^7.0.5",
+    "glob@>=9 <14.0.6": "^14.0.6",
+    "http-proxy-middleware@>=3 <3.0.11": "^3.0.11",
+    "minimatch@>=7 <11.0.10": "^11.0.10",
+    "tar@<8.0.2": "^8.1.2",
+    "terser@<5.51.3": "^5.51.4",
+    "uuid@<11.1.1": "^11.1.1",
+    "websocket-driver@<0.8.2": "^0.8.3"
   }
 }

@@ -9,7 +9,7 @@ import { canEditWithCollaboraOnline, isEditingSessionLock, isLockedAgainstWrites
 describe('Collabora rule evaluators', () => {
   const me = 'jdoe';
 
-  function context(entry: any, url = '/personal-files'): AcaRuleContext {
+  function context(entry: Record<string, unknown>, url = '/personal-files'): AcaRuleContext {
     const file = { entry: { name: 'report.odt', isFile: true, properties: {}, ...entry } };
     return {
       navigation: { url },

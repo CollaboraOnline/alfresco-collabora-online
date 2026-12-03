@@ -6,6 +6,11 @@
 
 import { AcaRuleContext } from '@alfresco/aca-shared/rules';
 
+export interface LockedNode {
+  isLocked?: boolean;
+  properties?: Record<string, unknown>;
+}
+
 export function canUseCollaboraExtension(context: AcaRuleContext): boolean {
   if (context.navigation?.url?.startsWith('/trashcan') || !context?.appConfig.get('collabora.enable') || !context?.selection) {
     return false;
@@ -23,7 +28,7 @@ export function getExtension(filename: string): string {
  * checked-out document, for example) or a node lock, also from the user who
  * holds it, so the edit action is hidden whoever the owner is.
  */
-export function isLockedAgainstWrites(node: { properties?: any }): boolean {
+export function isLockedAgainstWrites(node: LockedNode): boolean {
   const lockType = node.properties?.['cm:lockType'];
   return lockType === 'READ_ONLY_LOCK' || lockType === 'NODE_LOCK';
 }
@@ -35,7 +40,7 @@ export function isLockedAgainstWrites(node: { properties?: any }): boolean {
  * the same editing session. Other ephemeral write locks cannot be told apart
  * from it here; for those the repository still refuses the save.
  */
-export function isEditingSessionLock(node: { properties?: any }): boolean {
+export function isEditingSessionLock(node: LockedNode): boolean {
   return node.properties?.['cm:lockLifetime'] === 'EPHEMERAL' && node.properties?.['cm:lockType'] === 'WRITE_LOCK';
 }
 
@@ -43,9 +48,9 @@ export function isEditingSessionLock(node: { properties?: any }): boolean {
  * A lock held by the current user must not hide the edit action. Without a
  * known owner any lock blocks.
  */
-export function isLockedByAnotherUser(node: { isLocked?: boolean; properties?: any }, userId: string | undefined): boolean {
+export function isLockedByAnotherUser(node: LockedNode, userId: string | undefined): boolean {
   const properties = node.properties ?? {};
-  const lockOwner = properties['cm:lockOwner'];
+  const lockOwner = properties['cm:lockOwner'] as { id?: string } | undefined;
   if (lockOwner) {
     return lockOwner.id !== userId;
   }

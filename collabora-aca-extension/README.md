@@ -106,11 +106,13 @@ The build artifact is published from `./dist/`.
 
 ## Changelog
 
-- Unreleased:
+- v0.2.0:
   - target Alfresco Content App 8: Angular 20, ADF 9, `@alfresco/aca-shared` 8
   - the unit tests run through the Angular CLI (`npm test`)
   - keep the edit action for a document locked by the current user
   - allow the clipboard and fullscreen in the editor iframe
+  - ESLint flat config (`eslint.config.js`, `angular-eslint`), services injected with `inject()`
+  - dev dependency advisories fixed through npm `overrides`
 - v0.1.0:
   - standalone build (flatten from `projects/collabora-extension/` to the module root, drop Nx `project.json`)
   - Angular 19 peer/dev dependencies pinned via npm `overrides`

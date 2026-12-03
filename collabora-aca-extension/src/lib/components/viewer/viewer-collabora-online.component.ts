@@ -6,9 +6,6 @@
 
 import { Component, ViewEncapsulation, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
-import { UserPreferencesService } from '@alfresco/adf-core';
-import { CollaboraOnlineService } from '../../services/collabora-online.service';
 import { CollaboraBaseComponent } from '../base/collabora-base.component';
 
 @Component({
@@ -19,10 +16,6 @@ import { CollaboraBaseComponent } from '../base/collabora-base.component';
   encapsulation: ViewEncapsulation.None
 })
 export class ViewerCollaboraOnlineComponent extends CollaboraBaseComponent implements OnInit {
-  constructor(route: ActivatedRoute, collaboraOnlineService: CollaboraOnlineService, userPreferencesService: UserPreferencesService) {
-    super(route, collaboraOnlineService, userPreferencesService);
-  }
-
   override async ngOnInit(): Promise<void> {
     return super.ngOnInit();
   }

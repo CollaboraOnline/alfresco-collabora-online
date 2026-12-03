@@ -21,8 +21,12 @@ export class CollaboraBaseComponent implements OnInit {
   @ViewChild('access_token_ttl') protected inputTokenTTL!: ElementRef;
   @ViewChild('loleafletFrame') protected loleafletFrame!: ElementRef;
 
-  protected nodeId: string;
-  protected action: CollaboraAction;
+  protected route = inject(ActivatedRoute);
+  protected collaboraOnlineService = inject(CollaboraOnlineService);
+  protected userPreferencesService = inject(UserPreferencesService);
+
+  protected nodeId: string = this.route.snapshot.params['nodeId'];
+  protected action = this.route.snapshot.params['action'] as CollaboraAction;
   protected accessToken!: string;
   protected accessTokenTTL!: string;
   protected iFrameUrl!: string;
@@ -32,15 +36,6 @@ export class CollaboraBaseComponent implements OnInit {
   protected collaboraOrigin = '';
 
   private readonly destroyRef = inject(DestroyRef);
-
-  constructor(
-    protected route: ActivatedRoute,
-    protected collaboraOnlineService: CollaboraOnlineService,
-    protected userPreferencesService: UserPreferencesService
-  ) {
-    this.action = this.route.snapshot.params['action'] as CollaboraAction;
-    this.nodeId = this.route.snapshot.params['nodeId'];
-  }
 
   async ngOnInit(): Promise<void> {
     this.userPreferencesService
