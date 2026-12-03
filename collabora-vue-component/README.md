@@ -51,6 +51,7 @@ http://localhost:8008/index.html?collaboraUrl=http://localhost:9980/browser/b639
 - v0.5.0 : add CollaboraSettingsIframe for the WOPI Settings management UI (UserSettings / SharedSettings)
 - v0.5.1 : fix CollaboraSettingsIframe settings urlsrc separator (avoid ".htmllang=fr" 404)
 - v0.5.2 : CollaboraSettingsIframe fills its container by default (inline sizing, no CSS import needed); opt-in `autoHeight` for content-height sizing
+- v0.5.3 : CollaboraIframe answers `Frame_Ready` with `Host_PostmessageReady`; unit tests (`npm test`); vitest 5, vite-plugin-dts 5
 
 ## CollaboraSettingsIframe
 
