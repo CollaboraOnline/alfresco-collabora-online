@@ -1,6 +1,50 @@
 # Changelog
 
 
+## [2.2.0] - 2026-12-04
+
+### Features
+
+- *(lock)* Refuse edit tokens on foreign locks: `GET /lool/token?action=edit` answers `409` on a document locked by
+  another user or client, and Share shows the lock and the refused edit
+- *(aca)* Target Alfresco Content App 8: Angular 20, ADF 9, `@alfresco/aca-shared` 8
+  (`@pristy/aca-collabora-extension` 0.2.0)
+
+See "Migrating to version 2.2" in the [README](README.md#migrating-to-version-22).
+
+### Bug Fixes
+
+- *(license)* Reject unknown users with 400
+- *(license)* Use MPL-2.0 headers as in LICENSE
+- *(aca)* Keep the edit action for a document the user has locked
+- *(aca)* Allow the clipboard and fullscreen in the editor iframe
+- *(share)* Allow the clipboard in the document library editor
+- *(aca)* Call the repository web scripts with the full repository URL
+- *(aca)* Offer the edit action while someone else is editing
+- *(aca)* Tell the editor when the host is ready for messages
+- *(lock)* Keep a write lock on refresh
+- *(vue)* Answer Frame_Ready from the editor
+- *(share)* Answer Frame_Ready, check the origin
+- *(share)* Drop an evaluator missing in Share 25
+
+### Build
+
+- *(aca)* ESLint flat config with angular-eslint, services injected with `inject()`
+- *(vue)* Vitest 5 and vite-plugin-dts 5
+- Fix the dev dependency advisories of the npm modules, pin Node 24.23.0
+
+### Documentation
+
+- *(aca)* Document the asset configuration and the new requirements
+- Credit Redpill Linpro in CONTRIBUTORS
+- Describe the edit lock refusal
+
+### Testing
+
+- *(aca)* Fix the viewer component and its spec
+- *(vue)* Cover CollaboraIframe
+
+
 ## [2.1.0] - 2026-11-24
 
 ### Features
