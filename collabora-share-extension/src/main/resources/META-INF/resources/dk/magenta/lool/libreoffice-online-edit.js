@@ -52,19 +52,20 @@ if (typeof Magenta == "undefined" || !Magenta) {
          */
         onReady: function MLO_onReady() {
             var me = this;
+
+            var collaboraOrigin = '';
+            try {
+                var url = new URL(me.options.iFrameURL);
+                collaboraOrigin = url.origin;
+            } catch (e) {
+                collaboraOrigin = '';
+            }
+
             require(["jquery"], (function ($) {
                 var form = '<form id="loleafletform" name="loleafletform" target="loleafletframe" action="' + me.options.iFrameURL + '" method="post">' +
                     '<input name="access_token" value="' + encodeURIComponent(me.options.access_token) + '" type="hidden"/>' +
                     '<input name="access_token_ttl" value="' + encodeURIComponent(me.options.access_token_ttl) + '" type="hidden"/>' +
                     '</form>';
-
-                var collaboraOrigin = '';
-                try {
-                    var url = new URL(me.options.iFrameURL);
-                    collaboraOrigin = url.origin;
-                } catch (e) {
-                    collaboraOrigin = '';
-                }
 
                 var frame = '<iframe id="loleafletframe" name= "loleafletframe" allow="clipboard-read *; clipboard-write *; fullscreen \'self\' ' + collaboraOrigin + ';" />';
 
@@ -88,7 +89,19 @@ if (typeof Magenta == "undefined" || !Magenta) {
              * PostMessage Handler
              */            
             YAHOO.util.Event.addListener(window, "message", function handlePostMessage(e) {
-                var msg = JSON.parse(e.data);
+                if (!collaboraOrigin || e.origin !== collaboraOrigin) {
+                    return;
+                }
+
+                var msg;
+                try {
+                    msg = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
+                } catch (err) {
+                    return;
+                }
+                if (!msg) {
+                    return;
+                }
 
                 var msgId = msg.MessageId;
                 var msgData = msg.Values;
@@ -120,6 +133,16 @@ if (typeof Magenta == "undefined" || !Magenta) {
                     
                 case "App_LoadingStatus":
                     console.log("PostMessage Recev: App_LoadingStatus - Status:" + msgData.Status);
+                    if (msgData.Status === "Frame_Ready") {
+                        var frame = document.getElementById("loleafletframe");
+                        if (frame && frame.contentWindow) {
+                            frame.contentWindow.postMessage(JSON.stringify({
+                                MessageId: "Host_PostmessageReady",
+                                SendTime: Date.now(),
+                                Values: {}
+                            }), collaboraOrigin);
+                        }
+                    }
                     break;
 
                 case "View_Added":
