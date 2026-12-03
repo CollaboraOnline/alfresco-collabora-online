@@ -127,7 +127,6 @@ SPDX-License-Identifier: MPL-2.0
                                <permission allow="true">Delete</permission>
                             </permissions>
                             <evaluator>evaluator.doclib.action.editableByCurrentUser</evaluator>
-                            <evaluator>evaluator.doclib.action.isNotPartOfHybridWorklfow</evaluator>
                             <evaluator>evaluator.doclib.action.isDeletable</evaluator>
                             <evaluator negate="true">evaluator.doclib.indicator.collaboraEditing</evaluator>
                          </action>
