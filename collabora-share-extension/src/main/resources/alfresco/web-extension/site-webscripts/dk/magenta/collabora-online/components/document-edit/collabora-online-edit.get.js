@@ -23,6 +23,11 @@
         }
 
         var result = connector.get('/lool/token?nodeRef=' + encodeURI(nodeRef) + '&action=edit');
+        if (result.status.code == status.STATUS_CONFLICT) {
+            model.locked = true;
+            model.widgets = [];
+            return;
+        }
         if (result.status.code == status.STATUS_OK) {
             var post = JSON.parse(result.response);
             var wopi_src_url = post.wopi_src_url;

@@ -20,6 +20,10 @@ SPDX-License-Identifier: MPL-2.0
 
 <@markup id="html">
     <@uniqueIdDiv>
-        <div id="collabora-online"></div>
+        <#if locked??>
+            <div>${msg("collabora-online-edit.locked")?html}</div>
+        <#else>
+            <div id="collabora-online"></div>
+        </#if>
     </@>
 </@>
