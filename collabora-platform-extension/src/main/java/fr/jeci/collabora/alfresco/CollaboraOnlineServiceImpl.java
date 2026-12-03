@@ -426,7 +426,7 @@ public class CollaboraOnlineServiceImpl implements CollaboraOnlineService {
 		}
 
 		if (isNodeLock(nodeRef)) {
-			this.lockService.lock(nodeRef, LockType.NODE_LOCK, 30 * 60, Lifetime.EPHEMERAL, lockId);
+			this.lockService.lock(nodeRef, LockType.WRITE_LOCK, 30 * 60, Lifetime.EPHEMERAL, lockId);
 		} else {
 			String lockFailureReason = String.format(CANT_REFRESH + NODE_NOT_LOCK, nodeRef);
 			throw new ConflictException(EMPTY_STRING, lockFailureReason);

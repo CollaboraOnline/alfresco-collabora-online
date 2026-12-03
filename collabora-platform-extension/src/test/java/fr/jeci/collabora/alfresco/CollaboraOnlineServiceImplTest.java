@@ -10,7 +10,14 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
@@ -22,10 +29,14 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 
+import org.alfresco.repo.lock.mem.Lifetime;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.alfresco.repo.security.permissions.AccessDeniedException;
+import org.alfresco.service.cmr.lock.LockService;
+import org.alfresco.service.cmr.lock.LockType;
 import org.springframework.extensions.webscripts.Status;
 import org.springframework.extensions.webscripts.WebScriptException;
 
@@ -707,6 +718,39 @@ public class CollaboraOnlineServiceImplTest {
 		} catch (WebScriptException expectedException) {
 			assertEquals(401, expectedException.getStatus());
 		}
+	}
+
+	private LockService mockWriteLockedNode() {
+		LockService lockService = mock(LockService.class);
+		AtomicReference<LockType> lockType = new AtomicReference<>(LockType.WRITE_LOCK);
+		when(nodeService.hasAspect(nodeRef, ContentModel.ASPECT_LOCKABLE)).thenReturn(true);
+		when(lockService.getLockType(nodeRef)).thenAnswer(invocation -> lockType.get());
+		doAnswer(invocation -> {
+			lockType.set(invocation.getArgument(1));
+			return null;
+		}).when(lockService)
+				.lock(eq(nodeRef), any(LockType.class), anyInt(), any(Lifetime.class), anyString());
+		this.collaboraOnlineService.setLockService(lockService);
+		return lockService;
+	}
+
+	@Test
+	public void testLockRefresh_keepsWriteLock() throws ConflictException {
+		LockService lockService = mockWriteLockedNode();
+
+		this.collaboraOnlineService.lockRefresh(nodeRef, "lock-id");
+
+		verify(lockService).lock(nodeRef, LockType.WRITE_LOCK, 30 * 60, Lifetime.EPHEMERAL, "lock-id");
+	}
+
+	@Test
+	public void testLockRefresh_twice() throws ConflictException {
+		LockService lockService = mockWriteLockedNode();
+
+		this.collaboraOnlineService.lockRefresh(nodeRef, "lock-id");
+		this.collaboraOnlineService.lockRefresh(nodeRef, "lock-id");
+
+		verify(lockService, times(2)).lock(nodeRef, LockType.WRITE_LOCK, 30 * 60, Lifetime.EPHEMERAL, "lock-id");
 	}
 
 }
