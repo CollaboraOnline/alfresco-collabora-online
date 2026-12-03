@@ -22,6 +22,9 @@ CODE = {
     "jean-philippe.boubou@jeci.fr": ("Jeci", "WOPI CheckFileInfo, Share editor"),
     "facundovelazco133@gmail.com": (
         "External", "Angular 19 rewrite of the ACA extension"),
+    "andlin@redpill-linpro.com": (
+        "External",
+        "ACA 8 port of the ACA extension, editor lock rules (Redpill Linpro AB)"),
     "peter@loftux.se": (
         "External",
         "Share full-page editor view, save dialog, Swedish translation"),

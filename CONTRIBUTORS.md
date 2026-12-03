@@ -16,7 +16,7 @@ through Hosted Weblate appear under the handle they chose there.
 
 | Contributor | Scope | Commits | Period |
 |---|---|---|---|
-| Jérémie Lesage <jeremie.lesage@jeci.fr> | core development | 414 | 2020-2026 |
+| Jérémie Lesage <jeremie.lesage@jeci.fr> | core development | 444 | 2020-2026 |
 | Cindy Piassale <cindy@jeci.fr> | core development | 121 | 2020-2024 |
 | Vincent <vincent@jeci.fr> | collabora-vue-component | 20 | 2022 |
 | Estelle Augier <estelle.augier@jeci.fr> | ACA viewer, Docker packaging | 12 | 2021 |
@@ -26,6 +26,7 @@ through Hosted Weblate appear under the handle they chose there.
 
 | Contributor | Scope | Commits | Period |
 |---|---|---|---|
+| Andreas Lindström-Åberg <andlin@redpill-linpro.com> | ACA 8 port of the ACA extension, editor lock rules (Redpill Linpro AB) | 9 | 2026 |
 | Peter Löfgren <peter@loftux.se> | Share full-page editor view, save dialog, Swedish translation | 3 | 2026 |
 | Facundo Velazco <facundovelazco133@gmail.com> | Angular 19 rewrite of the ACA extension | 1 | 2026 |
 
