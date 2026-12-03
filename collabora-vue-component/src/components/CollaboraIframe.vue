@@ -147,6 +147,9 @@ export default {
           this.$emit("doc-modified", msg.Values);
           break;
         case "App_LoadingStatus":
+          if (msg.Values?.Status === "Frame_Ready") {
+            this.sendMessage("Host_PostmessageReady");
+          }
           this.$emit("app-loading-status", msg.Values);
           break;
       }
