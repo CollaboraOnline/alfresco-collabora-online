@@ -143,6 +143,15 @@ public interface CollaboraOnlineService {
 	String lockGet(NodeRef nodeRef);
 
 	/**
+	 * Tell whether a lock on the node forbids opening it for edition. A Collabora Online session, whoever owns its
+	 * lock, and a write lock held by the current user do not.
+	 *
+	 * @param nodeRef Node to edit
+	 * @return true if the node must not be opened for edition
+	 */
+	boolean isLockedForEdit(NodeRef nodeRef);
+
+	/**
 	 * <a
 	 * href="https://learn.microsoft.com/en-us/microsoft-365/cloud-storage-partner-program/rest/files/RefreshLock">...</a>
 	 *

@@ -13,6 +13,7 @@ import org.alfresco.repo.lock.mem.LockState;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.alfresco.repo.security.permissions.AccessDeniedException;
 import org.alfresco.service.cmr.lock.LockService;
+import org.alfresco.service.cmr.lock.LockStatus;
 import org.alfresco.service.cmr.lock.LockType;
 import org.alfresco.service.cmr.repository.ContentData;
 import org.alfresco.service.cmr.repository.NodeRef;
@@ -43,6 +44,7 @@ public class CollaboraOnlineServiceImpl implements CollaboraOnlineService {
 	private static final String LOCK_ID_IS_BLANK = "lockId is blank";
 	private static final String NODE_NOT_LOCK = "node is not lock";
 	private static final String EMPTY_STRING = "";
+	private static final String LOCK_INFO_PREFIX = "CollaboraOnline:";
 	private static final String FALSE = "false";
 	private static final String TRUE = "true";
 
@@ -399,7 +401,7 @@ public class CollaboraOnlineServiceImpl implements CollaboraOnlineService {
 			throw new ConflictException(EMPTY_STRING, lockFailureReason);
 		}
 
-		this.lockService.lock(nodeRef, LockType.WRITE_LOCK, 30 * 60, Lifetime.EPHEMERAL, lockId);
+		writeLock(nodeRef, lockId);
 
 		return lockId;
 	}
@@ -410,10 +412,29 @@ public class CollaboraOnlineServiceImpl implements CollaboraOnlineService {
 
 		if (isNodeLock(nodeRef)) {
 			LockState lockState = this.lockService.getLockState(nodeRef);
-			return lockState.getAdditionalInfo();
+			return StringUtils.removeStart(lockState.getAdditionalInfo(), LOCK_INFO_PREFIX);
 		} else {
 			return EMPTY_STRING;
 		}
+	}
+
+	@Override
+	public boolean isLockedForEdit(NodeRef nodeRef) {
+		LockStatus lockStatus = this.lockService.getLockStatus(nodeRef);
+		if (lockStatus == LockStatus.NO_LOCK || lockStatus == LockStatus.LOCK_EXPIRED) {
+			return false;
+		}
+
+		LockState lockState = this.lockService.getLockState(nodeRef);
+		if (!LockType.WRITE_LOCK.equals(lockState.getLockType())) {
+			return true;
+		}
+		if (lockStatus == LockStatus.LOCK_OWNER) {
+			return false;
+		}
+
+		return !Lifetime.EPHEMERAL.equals(lockState.getLifetime()) || !StringUtils.startsWith(lockState
+				.getAdditionalInfo(), LOCK_INFO_PREFIX);
 	}
 
 	@Override
@@ -426,7 +447,7 @@ public class CollaboraOnlineServiceImpl implements CollaboraOnlineService {
 		}
 
 		if (isNodeLock(nodeRef)) {
-			this.lockService.lock(nodeRef, LockType.WRITE_LOCK, 30 * 60, Lifetime.EPHEMERAL, lockId);
+			writeLock(nodeRef, lockId);
 		} else {
 			String lockFailureReason = String.format(CANT_REFRESH + NODE_NOT_LOCK, nodeRef);
 			throw new ConflictException(EMPTY_STRING, lockFailureReason);
@@ -480,7 +501,7 @@ public class CollaboraOnlineServiceImpl implements CollaboraOnlineService {
 			}, lockState.getOwner());
 		}
 
-		this.lockService.lock(nodeRef, LockType.WRITE_LOCK, 30 * 60, Lifetime.EPHEMERAL, lockId);
+		writeLock(nodeRef, lockId);
 	}
 
 	@Override
@@ -488,6 +509,10 @@ public class CollaboraOnlineServiceImpl implements CollaboraOnlineService {
 		logger.debug("UNLOCK '{}'", nodeRef);
 
 		this.lockService.unlock(nodeRef);
+	}
+
+	private void writeLock(NodeRef nodeRef, String lockId) {
+		this.lockService.lock(nodeRef, LockType.WRITE_LOCK, 30 * 60, Lifetime.EPHEMERAL, LOCK_INFO_PREFIX + lockId);
 	}
 
 	private boolean isNodeLock(NodeRef nodeRef) {

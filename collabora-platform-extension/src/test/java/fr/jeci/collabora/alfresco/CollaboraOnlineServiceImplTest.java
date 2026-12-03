@@ -33,9 +33,11 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 
 import org.alfresco.repo.lock.mem.Lifetime;
+import org.alfresco.repo.lock.mem.LockState;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.alfresco.repo.security.permissions.AccessDeniedException;
 import org.alfresco.service.cmr.lock.LockService;
+import org.alfresco.service.cmr.lock.LockStatus;
 import org.alfresco.service.cmr.lock.LockType;
 import org.springframework.extensions.webscripts.Status;
 import org.springframework.extensions.webscripts.WebScriptException;
@@ -740,7 +742,7 @@ public class CollaboraOnlineServiceImplTest {
 
 		this.collaboraOnlineService.lockRefresh(nodeRef, "lock-id");
 
-		verify(lockService).lock(nodeRef, LockType.WRITE_LOCK, 30 * 60, Lifetime.EPHEMERAL, "lock-id");
+		verify(lockService).lock(nodeRef, LockType.WRITE_LOCK, 30 * 60, Lifetime.EPHEMERAL, "CollaboraOnline:lock-id");
 	}
 
 	@Test
@@ -750,7 +752,90 @@ public class CollaboraOnlineServiceImplTest {
 		this.collaboraOnlineService.lockRefresh(nodeRef, "lock-id");
 		this.collaboraOnlineService.lockRefresh(nodeRef, "lock-id");
 
-		verify(lockService, times(2)).lock(nodeRef, LockType.WRITE_LOCK, 30 * 60, Lifetime.EPHEMERAL, "lock-id");
+		verify(lockService, times(2)).lock(nodeRef, LockType.WRITE_LOCK, 30 * 60, Lifetime.EPHEMERAL,
+				"CollaboraOnline:lock-id");
+	}
+
+	@Test
+	public void testLock_prefixesLockId() throws ConflictException {
+		LockService lockService = mockWriteLockedNode();
+
+		assertEquals("lock-id", this.collaboraOnlineService.lock(nodeRef, "lock-id"));
+
+		verify(lockService).lock(nodeRef, LockType.WRITE_LOCK, 30 * 60, Lifetime.EPHEMERAL, "CollaboraOnline:lock-id");
+	}
+
+	@Test
+	public void testLockGet_stripsPrefix() {
+		LockService lockService = mockWriteLockedNode();
+		when(lockService.getLockState(nodeRef)).thenReturn(LockState.createLock(nodeRef, LockType.WRITE_LOCK, "alice",
+				null, Lifetime.EPHEMERAL, "CollaboraOnline:lock-id"));
+
+		assertEquals("lock-id", this.collaboraOnlineService.lockGet(nodeRef));
+	}
+
+	private void mockLock(LockStatus status, LockType type, Lifetime lifetime, String additionalInfo) {
+		LockService lockService = mock(LockService.class);
+		when(lockService.getLockStatus(nodeRef)).thenReturn(status);
+		when(lockService.getLockState(nodeRef)).thenReturn(LockState.createLock(nodeRef, type, "alice", null, lifetime,
+				additionalInfo));
+		this.collaboraOnlineService.setLockService(lockService);
+	}
+
+	@Test
+	public void testIsLockedForEdit_noLock() {
+		mockLock(LockStatus.NO_LOCK, null, null, null);
+
+		assertFalse(this.collaboraOnlineService.isLockedForEdit(nodeRef));
+	}
+
+	@Test
+	public void testIsLockedForEdit_expiredLock() {
+		mockLock(LockStatus.LOCK_EXPIRED, LockType.READ_ONLY_LOCK, Lifetime.PERSISTENT, null);
+
+		assertFalse(this.collaboraOnlineService.isLockedForEdit(nodeRef));
+	}
+
+	@Test
+	public void testIsLockedForEdit_joinsCollaboraSessionOfAnotherUser() {
+		mockLock(LockStatus.LOCKED, LockType.WRITE_LOCK, Lifetime.EPHEMERAL, "CollaboraOnline:lock-id");
+
+		assertFalse(this.collaboraOnlineService.isLockedForEdit(nodeRef));
+	}
+
+	@Test
+	public void testIsLockedForEdit_ownWriteLock() {
+		mockLock(LockStatus.LOCK_OWNER, LockType.WRITE_LOCK, Lifetime.PERSISTENT, null);
+
+		assertFalse(this.collaboraOnlineService.isLockedForEdit(nodeRef));
+	}
+
+	@Test
+	public void testIsLockedForEdit_persistentWriteLockOfAnotherUser() {
+		mockLock(LockStatus.LOCKED, LockType.WRITE_LOCK, Lifetime.PERSISTENT, null);
+
+		assertTrue(this.collaboraOnlineService.isLockedForEdit(nodeRef));
+	}
+
+	@Test
+	public void testIsLockedForEdit_webdavLockOfAnotherUser() {
+		mockLock(LockStatus.LOCKED, LockType.WRITE_LOCK, Lifetime.EPHEMERAL, "WebDAV_LockInfo:{}");
+
+		assertTrue(this.collaboraOnlineService.isLockedForEdit(nodeRef));
+	}
+
+	@Test
+	public void testIsLockedForEdit_ownReadOnlyLock() {
+		mockLock(LockStatus.LOCK_OWNER, LockType.READ_ONLY_LOCK, Lifetime.PERSISTENT, null);
+
+		assertTrue(this.collaboraOnlineService.isLockedForEdit(nodeRef));
+	}
+
+	@Test
+	public void testIsLockedForEdit_ownNodeLock() {
+		mockLock(LockStatus.LOCK_OWNER, LockType.NODE_LOCK, Lifetime.PERSISTENT, null);
+
+		assertTrue(this.collaboraOnlineService.isLockedForEdit(nodeRef));
 	}
 
 }

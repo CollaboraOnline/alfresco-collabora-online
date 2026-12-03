@@ -20,6 +20,7 @@ public class GetTokenWebScript extends DeclarativeWebScript {
 	private static final String ACCESS_TOKEN_TTL = "access_token_ttl";
 	private static final String ACCESS_TOKEN = "access_token";
 	private static final String PARAM_ACTION = "action";
+	private static final String ACTION_EDIT = "edit";
 	private static final String PARAM_NODE_REF = "nodeRef";
 
 	protected CollaboraOnlineService collaboraOnlineService;
@@ -37,6 +38,12 @@ public class GetTokenWebScript extends DeclarativeWebScript {
 		final String action = req.getParameter(PARAM_ACTION);
 		if (action == null) {
 			throw new WebScriptException("No 'action' parameter supplied");
+		}
+
+		if (ACTION_EDIT.equals(action) && this.collaboraOnlineService.isLockedForEdit(nodeRef)) {
+			status.setCode(Status.STATUS_CONFLICT, "Node is locked: " + nodeRef);
+			status.setRedirect(true);
+			return model;
 		}
 
 		final WOPIAccessTokenInfo tokenInfo = this.collaboraOnlineService.createAccessToken(nodeRef);
